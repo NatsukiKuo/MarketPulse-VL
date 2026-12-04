@@ -1,0 +1,18 @@
+﻿# Python & 缓存
+__pycache__/
+*.pyc
+.env
+wandb/
+
+# 大体积模型与原始数据集（GitHub 单文件上限 100MB）
+models/
+data/
+results/**/checkpoint-*/
+backend/uploads/
+backend/temp_images/
+temp_images/
+
+# 前端依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+.DS_Store
