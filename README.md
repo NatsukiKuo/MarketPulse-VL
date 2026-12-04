@@ -1,6 +1,6 @@
 # MarketPulse-VL：基于多模态大模型与自反思 Agent 的营销报表洞察与归因系统
 
-**MarketPulse-VL** 是一个面向互联网增长与商业分析场景的端到端多模态智能体系统。系统直接读取包含复杂双轴柱线图、转化漏斗与财务表格的营销结案报告 PDF，依托 **Qwen2.5-VL-7B + 垂域营销 LoRA**、**LangGraph 有向循环图（Self-Reflexion）** 与 **SymPy 神经符号算式验算引擎**，自动完成 KPI 提取、零幻觉视觉溯源、根因归因诊断与量化行动建议输出，并通过 **FastAPI SSE 实时流 + React 高管看板** 呈现完整审计过程。
+**MarketPulse-VL** 是一个面向互联网增长与商业分析场景的端到端多模态智能体系统。系统直接读取包含复杂双轴柱线图、转化漏斗与财务表格的营销结案报告 PDF，依托 **Qwen2.5-VL-7B + 垂域营销 LoRA**、**LangGraph 有向循环图（Self-Reflexion）** 与 **SymPy 神经符号算式验算引擎**，自动完成 KPI 提取、零幻觉视觉溯源、根因归因诊断与量化行动建议输出，支持 **Windows 双击/拖拽零命令行运行**、**Linux/Mac 终端一键 CLI 运行** 以及 **FastAPI SSE + React 高管网页看板** 三种使用方式。
 
 ---
 
@@ -13,7 +13,7 @@
   - **Zero-Fabrication 视觉溯源**：Verifier 节点对照原图逐项审查 `hallucinated_numbers`，严禁模型编造原图不存在的投放指标。
 - **PEFT `disable_adapter()` 零额外显存中文润色**：核心推理节点挂载英文营销 LoRA（`r=8, alpha=16`，覆盖 `q/k/v/o` 投影层，仅占总参数 **0.0608%**）保持最高分析精度；进入 `finalize` 节点后动态禁用 LoRA 热切换回原生 `Qwen2.5-VL-7B` 基座完成地道简体中文润色，零额外显存开销。
 - **严苛领域过滤与知识蒸馏微调流水线**：设计整词正则商业白名单 + 公共政策/医疗黑名单（ChartQA 精筛保留率 **16.8%**），经多线程并发 API 合成 **1,492 条** 高纯度商业营销 SFT 数据集。
-- **SSE 实时流式全栈看板**：后端基于 FastAPI `astream_events(version="v2")` 推送真实节点进度，前端提供**营销审计看板、渠道行业基准、本地历史审计记录（`localStorage`）与模型配置**四大可切换视图，支持一键导出 Markdown 报告。
+- **跨平台全栈交互体验**：后端基于 FastAPI `astream_events(version="v2")` 推送真实节点进度，前端提供**营销审计看板、渠道行业基准、本地历史审计记录（`localStorage`）与模型配置**四大可切换视图，支持一键导出 Markdown 报告。
 
 ---
 
@@ -27,7 +27,7 @@ graph TD
     Ver -->|"通过或达到最大轮数 (iter >= 3)"| Fin["Node 5: finalize (disable_adapter 基座中文润色)"]
     Ver -->|"驳回 (算式误差或发现编造数字)"| Rev["Node 4: revise (结合原图与反馈定向修订)"]
     Rev --> Ver
-    Fin --> End["SSE 流式推送至 React 看板 / 导出 Markdown"]
+    Fin --> End["终端/Markdown 报告导出 或 SSE 流式推送至 React 看板"]
 ```
 
 ---
@@ -36,6 +36,9 @@ graph TD
 
 ```text
 MarketPulse-VL/
+├── start_marketpulse.bat                # Windows 双击/拖拽零命令行启动器
+├── run.sh                               # Linux / macOS 一键启动脚本（CLI 模式 / Web 模式）
+├── cli_marketing.py                     # 纯命令行实时流式审计与 Markdown 报告导出入口
 ├── backend/
 │   └── app/
 │       ├── main.py                      # FastAPI 服务入口（/upload, /analyze, /analyze/stream SSE）
@@ -45,7 +48,7 @@ MarketPulse-VL/
 │           └── graph.py                 # Generate -> Verify -> Revise -> Finalize 循环图编排
 ├── frontend/
 │   ├── src/
-│   │   ├── App.tsx                      # React 4 视图高管看板（SSE 实时进度 + localStorage 历史）
+│   │   ├── App.tsx                      # React 4 视图中文高管看板（SSE 实时进度 + localStorage 历史）
 │   │   ├── index.css                    # Tailwind CSS v4 入口 (@import "tailwindcss";)
 │   │   └── main.tsx
 │   ├── package.json
@@ -65,81 +68,91 @@ MarketPulse-VL/
 
 ---
 
-## 快速开始：如何在你的电脑/服务器上运行本项目
+## 硬件与显卡需求说明（运行前必读）
 
-### 1. 环境前置要求
+| 使用场景 | NVIDIA 显卡显存要求 | 系统内存与磁盘 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **本地推理审计（CLI / Web）** | **≥ 24 GB VRAM**（如 RTX 3090 / 4090 / 48G RTX40 / A100） | 内存 ≥ 32 GB，可用磁盘 ≥ 30 GB | `Qwen2.5-VL-7B`（BF16）+ LoRA 推理约占 **16–18 GB** 显存，需支持 CUDA 12.x |
+| **本地 LoRA 微调训练** | **≥ 24 GB VRAM**（强烈推荐 **48 GB** 单卡） | 内存 ≥ 64 GB，可用磁盘 ≥ 60 GB | 开启 BF16 + 非重入式梯度检查点后约占 **22–26 GB** 显存 |
+| **无大显存 GPU 的普通电脑** | 无需本地独显 | 普通办公本即可 | 建议将本项目部署在云端 GPU 服务器（如 48G RTX40 容器实例），本地浏览器访问映射端口；或将 `tools.py` 改为调用云端视觉 API |
 
-| 组件 | 最低要求 | 说明 |
-| :--- | :--- | :--- |
-| **操作系统** | Ubuntu 22.04 / Linux（推荐）或 Windows + WSL2 | 需安装 `poppler-utils` 支持 PDF 转图像 |
-| **GPU 显存** | NVIDIA GPU ≥ 24 GB（推荐 48 GB，支持 BF16） | 7B BF16 推理约占 16–18 GB，LoRA 微调约占 22–26 GB |
-| **Python / Node** | Python 3.10+、CUDA 12.x、Node.js 18+ | 推荐基于 `PyTorch 2.6.0 + CUDA 12.4` 环境运行 |
+- **软件环境要求**：Python 3.10+、PyTorch 2.6+（CUDA 12.4）、Node.js 18+（仅 Web 模式需要）、系统级工具 **`poppler-utils`**（用于 `pdf2image` 渲染 PDF）。
 
-### 2. 克隆代码仓库
+---
+
+## 快速开始：克隆并安装环境
+
+### 1. 克隆代码仓库
 
 ```bash
-git clone https://github.com/NatsukiKuo/MarketPulse-VL.git
+git clone https://github.com/<你的GitHub用户名>/MarketPulse-VL.git
 cd MarketPulse-VL
 ```
 
-### 3. 安装系统工具与 Python 依赖
+### 2. 安装系统工具与 Python 依赖
 
 ```bash
-# 1. 安装 poppler-utils（Ubuntu / Debian；macOS 请使用 brew install poppler）
+# 安装 poppler-utils（Ubuntu / Debian；macOS 用 brew install poppler；Windows 请下载 Poppler 并加入 PATH）
 sudo apt-get update && sudo apt-get install -y poppler-utils
 
-# 2. 建议先创建或激活 Python 3.10 环境（如已预装 PyTorch 2.6+cu124 可跳过安装 torch）
+# 锁死已安装的 PyTorch 2.6+cu124，安装其余依赖
 python3 -c "import torch; print(f'torch=={torch.__version__}')" > /tmp/constraints.txt
 grep -Ev "^(torch|sympy)==" requirements.txt | xargs pip install -c /tmp/constraints.txt
 
-# 若镜像内置 NumPy 2.x，请确保 pandas >= 2.2.2 避免二进制不兼容：
+# 若环境内置 NumPy 2.x，请升级 pandas 避免二进制不兼容
 pip install --upgrade "pandas>=2.2.2"
 ```
 
-### 4. 下载基座模型权重
+### 3. 下载基座模型权重
 
-仓库中 `results/marketpulse-qwen25vl-lora/` 已包含微调好的营销 LoRA 权重，你只需下载开源基座模型 **Qwen2.5-VL-7B-Instruct**（约 15 GB）：
+仓库内 `results/marketpulse-qwen25vl-lora/` 已附带微调好的营销 LoRA 权重，只需下载开源基座模型 **Qwen2.5-VL-7B-Instruct**（约 15 GB）：
 
 ```bash
 mkdir -p models
 
-# 方式 A（国内服务器推荐，ModelScope 高速下载）：
+# 国内服务器推荐（ModelScope 高速源）：
 pip install modelscope
 modelscope download --model Qwen/Qwen2.5-VL-7B-Instruct --local_dir models/qwen2.5vl
 
-# 方式 B（HuggingFace 官方源）：
-# huggingface-cli download Qwen/Qwen2.5-VL-7B-Instruct --local-dir models/qwen2.5vl
+# 或 HuggingFace 官方源：
+# huggingface-cli download Qwen/Qwen2.5-VL-7B-Instruct --local_dir models/qwen2.5vl
 ```
 
-### 5. 启动 FastAPI 后端与 React 营销看板
+---
 
-**终端 1：启动 FastAPI 后端（监听 8000 端口）**
+## 两种一键运行方式（按操作系统选择）
 
-```bash
-export QWEN_VL_MODEL_PATH="$(pwd)/models/qwen2.5vl"
-export MARKETING_LORA_PATH="$(pwd)/results/marketpulse-qwen25vl-lora"
-export PYTHONPATH="$PYTHONPATH:$(pwd)/backend"
+### 方式一：Windows 零命令行双击 / 拖拽运行（`start_marketpulse.bat`）
 
-uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
-```
+适合配备 ≥24 GB NVIDIA 显卡的 Windows 本地工作站，**无需手动打开终端敲命令**：
 
-验证后端健康状态：运行 `curl http://127.0.0.1:8000/health`，返回 `{"status":"ok","service":"MarketPulse-VL"}` 即启动成功。
+1. **直接拖拽 PDF（最快捷）**：将任意营销报告 PDF 文件直接拖拽到项目根目录的 **`start_marketpulse.bat`** 图标上松手，系统会自动调用 `cli_marketing.py` 完成多模态审计、SymPy 验算与中文润色，生成同名的 `*_audit_report.md` 报告并自动弹出打开。
+2. **双击打开交互菜单**：直接双击 **`start_marketpulse.bat`**：
+   - 输入 **`1`**：弹出原生 Windows 文件选择框，点选任意 PDF 直接生成并打开中文 Markdown 审计报告（不启动网页）；
+   - 输入 **`2`**：自动拉起 FastAPI 后端（8000 端口）与 React 看板（5173 端口），5 秒后自动弹出默认浏览器进入高管看板。
 
-**终端 2：启动 React 前端看板（监听 5173 端口）**
+### 方式二：Linux / 云服务器 / macOS 一键脚本运行（`run.sh`）
 
-```bash
-cd frontend
-npm install
-npm run dev -- --host 0.0.0.0 --port 5173
-```
+适合在 Linux GPU 云服务器或 macOS 上运行，首次运行先赋予执行权限 `chmod +x run.sh`：
 
-打开浏览器访问 **`http://localhost:5173`**，拖拽上传任意营销报告 PDF，点击 **确认上传 → 启动实时审计** 即可查看实时 SSE 节点流与简体中文高管洞察卡片。
+1. **纯终端 CLI 模式（无需浏览器 / `localhost`）**：
+   ```bash
+   # 用法：./run.sh cli <PDF路径> [分析页数] [导出Markdown路径]
+   ./run.sh cli data/NovaCloud_Q3_2026_Marketing_Report.pdf 1 audit_report.md
+   ```
+   终端会实时展示 5 个 LangGraph 节点进度并直接打印带 SymPy 绿标的中文洞察面板，同时导出 `audit_report.md`。
+
+2. **Web 高管看板模式（一键拉起前后端）**：
+   ```bash
+   ./run.sh web
+   ```
+   启动后访问 **`http://localhost:5173`**（或云服务器控制台映射的 5173 公网地址），拖拽上传 PDF 点击 **确认上传 → 启动实时审计** 即可体验完整 SSE 实时看板（后端 API 文档位于 `http://localhost:8000/docs`）。
 
 ---
 
 ## 进阶复现：数据合成、LoRA 微调与消融评测（可选）
 
-如果你希望从零复现数据合成、模型微调与跨家族裁判评测，请先配置 OpenAI 兼容 API Key（例如阿里云百炼 `DASHSCOPE_API_KEY`）：
+若需从零复现数据蒸馏、LoRA 训练与跨家族裁判评测，请配置 OpenAI 兼容 API Key（如阿里云百炼 `DASHSCOPE_API_KEY`）：
 
 ```bash
 # 1. 多源商业图表领域过滤与数据合成（零本地显存）
@@ -151,7 +164,7 @@ export REFINE_MODEL="qwen-plus"
 python3 generate_sft_data_marketing.py --preset formal_data --workers 8
 python3 merge_sft_datasets.py --mode formal_data
 
-# 2. 启动 Qwen2.5-VL-7B LoRA 参数高效微调
+# 2. 启动 Qwen2.5-VL-7B LoRA 参数高效微调（48G 单卡约 30–40 分钟）
 export QWEN_VL_MODEL_PATH="$(pwd)/models/qwen2.5vl"
 export MARKETING_SFT_DATA="data/sft_formal_data.parquet"
 export MARKETING_LORA_OUT="results/marketpulse-qwen25vl-lora"
