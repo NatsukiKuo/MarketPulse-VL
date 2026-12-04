@@ -1,0 +1,15 @@
+--- [Node 1] Parsing Marketing Report PDF to Images ---
+--- [Node 2] Generator Agent: Extracting Marketing Insights ---
+[QwenModel] Loading base model from: /root/marketpulse_vl_marketing_code/models/qwen2.5vl
+--- [Node 3] Verifier Agent: Auditing Round 1 ---
+--- [Node 4] Reviser Agent: Refining Rejected Insights ---
+--- [Node 3] Verifier Agent: Auditing Round 2 ---
+--- [Node 4] Reviser Agent: Refining Rejected Insights ---
+--- [Node 3] Verifier Agent: Auditing Round 3 ---
+[Insight 1] Score: 1/9 | Topic: Retailer Match Dollars underperforming due to low spend and high match dollars accrued | Reason: Data is misinterpreted ('accrued' conflated with 'spend'; negative balance of -$22.50 lacks internal consistency). Attribution merely rephrases metrics without diagnosing root causes (e.g., redemption friction, retailer disengagement). The $500 budget increase is weakly quantified and ignores that underutilization, not insufficient funds, is the core issue.
+[Insight 2] Score: 2/9 | Topic: High ROI Campaign Requires Budget Reallocation | Reason: ROI calculation is inaccurate (1985.74/158 ≈ 12.57, not 12.63; verification tool also parsed it incorrectly), severely damaging data fidelity. Attribution is superficial—restates ROI without analyzing funnel dynamics, CPA, or saturation risk. The 30% reallocation ($474) is quantified but unsupported by valid math, lacks context on source channels, and omits guardrails like CPA caps, making it a weak directive.
+[Insight 3] Score: 5/9 | Topic: Declining Online Video Growth Requires Strategic Reinvestment | Reason: Data fidelity is acceptable (clear YoY growth rates, math verification passed despite no actual equations). Attribution is generic ('increased competition','shifting preferences','pandemic') with no diagnostic depth like CPA inflation, funnel drop-offs, or channel saturation metrics. Action recommendation includes a specific 20% budget shift, but lacks channel definitions, baseline metrics, or concrete A/B test hypotheses, limiting immediate executability.
+[Insight 4] Score: 1/9 | Topic: High-impact insight: Promotional materials and displays drive engagement and conversion. | Reason: KPIs are undefined, no concrete metrics or math verification; attribution is a superficial restatement without root cause; budget recommendation lacks baseline and measurable targets; A/B test suggestion is generic. No data fidelity, no diagnostic depth, barely actionable.
+[Insight 5] Score: 4/9 | Topic: Spotify leads with significantly higher downloads than competitors. | Reason: Data fidelity is solid (raw download numbers verified, no math errors). Attribution is non-diagnostic: merely restates product features without linking to organic channel dynamics, funnel metrics, or competitor analysis. Budget recommendation is only partially quantified (50% allocation) but lacks specifics on source of funds, channel-level targets, or test design, limiting immediate executability.
+
+=== Average Marketing Framework Score: 2.60 / 9.0 ===

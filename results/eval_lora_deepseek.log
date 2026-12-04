@@ -1,0 +1,17 @@
+--- [Node 1] Parsing Marketing Report PDF to Images ---
+--- [Node 2] Generator Agent: Extracting Marketing Insights ---
+[QwenModel] Loading base model from: /root/marketpulse_vl_marketing_code/models/qwen2.5vl
+[QwenModel] Attaching Marketing LoRA adapter from: /root/marketpulse_vl_marketing_code/results/marketpulse-qwen25vl-lora
+[Generator] Failed on page 0: Expecting property name enclosed in double quotes: line 9 column 47 (char 515)
+--- [Node 3] Verifier Agent: Auditing Round 1 ---
+--- [Node 4] Reviser Agent: Refining Rejected Insights ---
+[Reviser] Revision error: Expecting ',' delimiter: line 11 column 60 (char 560)
+--- [Node 3] Verifier Agent: Auditing Round 2 ---
+--- [Node 4] Reviser Agent: Refining Rejected Insights ---
+--- [Node 3] Verifier Agent: Auditing Round 3 ---
+[Insight 1] Score: 4/9 | Topic: High-impact insight: EFT Invoice Payment Delinquency Risk (7-day late payment rate = 82.4%) signals severe credit risk exposure and operational inefficiency. | Reason: Math discrepancy invalidates the ROAS equation, eroding data fidelity (score 1). Attribution identifies a plausible root cause (lack of automated alerts) beyond just restating metrics, but no supporting evidence is provided (score 2). Action recommendation is specific but relies on reallocating a $0 budget, making it practically unexecutable without resource (score 1).
+[Insight 2] Score: 7/9 | Topic: Online Video's Deteriorating Performance: 2020–2022 Decline in Year-on-Year Growth Rate from +32% to −6%, Signaling Creative Fatigue and Platform Algorithm Shift | Reason: Data fidelity compromised by internal inconsistency: 2020 growth rate reported as -6 in one metric but appears as 16 in the average calculation, undermining trust. Attribution correctly identifies root causes (creative fatigue, algorithm shift) with supporting metrics and context. Recommendations are highly quantified and immediately executable with specific budgets, CPA caps, and test targets.
+[Insight 3] Score: 1/9 | Topic: Creative fatigue and channel mix misalignment: underperforming physical event activations (sales dept tasks) dilute digital conversion funnel efficiency | Reason: Analysis contradicts itself: claims 'no numeric KPIs present' yet fabricates specific percentages (70%, 30%, 92%, $30,000 budget) with no extraction source. SymPy verification is empty, confirming no real computations. Attribution and action steps are grounded purely in invented data, making them untrustworthy and non-actionable.
+[Insight 4] Score: 6/9 | Topic: Spotify dominates mobile music app downloads with 8.84M installs — 67% higher than second-place Resso (6.87M), signaling strong platform affinity and competitive advantage in podcast & music discovery. | Reason: The analysis contains a critical data fidelity error: the topic states Spotify installs are 67% higher than Resso, but the actual gap is 29% (8.84M vs. 6.87M gives a 1.29x ratio). The attribution section compounds this by referencing a 3.9x install multiplier, which is unsupported. Attribution depth is otherwise strong, citing creative fatigue and funnel drop-off with specific numbers. Action recommendations are quantified (40% budget shift, CPA cap, A/B test) and executable, earning full marks for actionability. The numerical inconsistencies prevent a higher data fidelity score.
+
+=== Average Marketing Framework Score: 4.50 / 9.0 ===
